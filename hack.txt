@@ -1,0 +1,90 @@
+local library=loadstring(game:http_get("https://raw.githubusercontent.com/7GrandDadPGI/ROBLOX-scripts/master/ALL%20SCRIPTS/FE%20Scripts/Library.lua"))()
+
+local x = library:create("hack")
+
+
+local b =x .library.createold("local player")
+
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local toggleEvent = ReplicatedStorage:WaitForChild("ToggleFarm")
+
+local farming = false
+local maxKills = 100
+
+script.Parent.ToggleButton.MouseButton1Click:Connect(function()
+	farming = not farming
+	toggleEvent:FireServer(farming, maxKills)
+end)
+
+script.Parent.SetAmount.MouseButton1Click:Connect(function()
+	maxKills = tonumber(script.Parent.AmountBox.Text) or 10
+end)
+
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local toggleEvent = Instance.new("RemoteEvent", ReplicatedStorage)
+toggleEvent.Name = "ToggleFarm"
+
+local farmingPlayers = {}
+
+toggleEvent.OnServerEvent:Connect(function(player, state, maxKills)
+	if state then
+		farmingPlayers[player] = {
+			kills = 0,
+			max = maxKills or 100
+		}
+	else
+		farmingPlayers[player] = nil
+	end
+end)
+
+while true do
+	task.wait(1)
+
+	for player, data in pairs(farmingPlayers) do
+		if data.kills < data.max then
+			local character = player.Character
+			if character and character:FindFirstChild("Humanoid") then
+				-- giả lập farm (trừ khi bạn gắn hệ thống combat thật)
+				print(player.Name .. " farming...")
+				data.kills += 1
+			end
+		else
+			print(player.Name .. " finished farming limit")
+			farmingPlayers[player] = nil
+		end
+	end
+end
+
+
+game.Players.PlayerAdded:Connect(function(player)
+	player.CharacterAdded:Connect(function()
+		task.wait(3) -- đợi load nhân vật
+
+		-- tự bật chế độ farm khi vào game
+		player:SetAttribute("AutoFarm", true)
+
+		print(player.Name .. " auto farm started")
+	end)
+end)
+
+
+local UIS = game:GetService("UserInputService")
+local farming = true
+
+UIS.InputBegan:Connect(function(input, gp)
+	if gp then return end
+
+	if input.KeyCode == Enum.KeyCode.P then
+		farming = not farming
+		print("AutoFarm:", farming)
+	end
+end)
+
+
+
+
+
+
+
